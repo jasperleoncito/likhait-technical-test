@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { ExpenseFormData } from "../types";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { formatDate } from "../utils/expenseUtils";
 import { fetchCategories } from "../services/api";
 import { AddCategoryModal } from "./AddCategoryModal";
 
@@ -80,6 +81,11 @@ export function ExpenseForm({
     label: category,
   }));
 
+  // Expenses can only be recorded for today or earlier, so cap the date picker
+  // at today. This disables future dates in the native calendar UI; the hook
+  // provides the matching validation for manually typed dates.
+  const today = formatDate(new Date());
+
   return (
     <>
       <form onSubmit={handleSubmit} style={formStyle}>
@@ -132,6 +138,7 @@ export function ExpenseForm({
           label="Date"
           type="date"
           value={formData.date}
+          max={today}
           onChange={(e) => handleChange("date", e.target.value)}
           error={errors.date}
           fullWidth
